@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Opportunities | CampusTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Opportunities</h2>
+        <span class="text-muted">Roles available to apply for</span>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2.5fr; gap: 2rem;">
+    <!-- Add Opportunity Form -->
+    <div class="form-card" style="margin: 0; max-width: 100%;">
+        <h3 class="mb-3">Add Opportunity</h3>
+        {% if not companies %}
+        <div class="flash warning mb-4">
+            You need to <a href="{{ url_for('companies') }}">add a company</a> first before adding opportunities.
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('opportunities') }}">
+            <div class="form-group">
+                <label for="company_id">Company *</label>
+                <select id="company_id" name="company_id" class="form-control" required {% if not companies %}disabled{%
+                    endif %}>
+                    <option value="" disabled selected>Select Company</option>
+                    {% for company in companies %}
+                    <option value="{{ company.id }}">{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="role_title">Role Title *</label>
+                <input type="text" id="role_title" name="role_title" class="form-control" required
+                    placeholder="e.g. Software Engineer Intern">
+            </div>
+
+            <div class="form-group">
+                <label for="type">Type *</label>
+                <select id="type" name="type" class="form-control" required>
+                    <option value="internship">Internship</option>
+                    <option value="fulltime">Full-time</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="stipend_ctc">Stipend / CTC</label>
+                <input type="text" id="stipend_ctc" name="stipend_ctc" class="form-control"
+                    placeholder="e.g. $100k, ₹15LPA">
+            </div>
+
+            <div class="form-group">
+                <label for="deadline">Deadline</label>
+                <input type="date" id="deadline" name="deadline" class="form-control">
+            </div>
+
+            <div class="form-group mb-4">
+                <label for="link">Application Link</label>
+                <input type="url" id="link" name="link" class="form-control" placeholder="https://...">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" {% if not companies %}disabled{% endif %}>Add
+                Opportunity</button>
+        </form>
+    </div>
+
+    <!-- Opportunity List -->
+    <div>
+        <h3 class="mb-3">Available Roles</h3>
+
+        {% if opportunities %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Role</th>
+                        <th>Company</th>
+                        <th>Type</th>
+                        <th>Compensation</th>
+                        <th>Deadline</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for opp in opportunities %}
+                    <tr>
+                        <td style="font-weight: 500;">
+                            <div>{{ opp.role_title }}</div>
+                            {% if opp.link %}
+                            <a href="{{ opp.link }}" target="_blank" rel="noopener noreferrer"
+                                style="font-size: 0.8rem;">Apply Link ↗</a>
+                            {% endif %}
+                        </td>
+                        <td>{{ opp.company.name if opp.company else 'Unknown' }}</td>
+                        <td><span style="text-transform: capitalize; color: var(--text-secondary);">{{ opp.type
+                                }}</span></td>
+                        <td><span class="text-muted">{{ opp.stipend_ctc or '-' }}</span></td>
+                        <td>
+                            {% if opp.deadline %}
+                            <span style="color: var(--accent);">{{ opp.deadline }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="stat-card" style="padding: 3rem;">
+            <p class="text-muted">No opportunities added yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

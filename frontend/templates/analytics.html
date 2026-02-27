@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics | CampusTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Analytics Dashboard</h2>
+        <span class="text-muted">Visual insights into your placement journey</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Applications</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--accent);">{{ "{:.1f}".format((stats.in_progress / stats.total * 100)
+            if stats.total else 0) }}%</div>
+        <div class="stat-label">In Progress Rate</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--success);">{{ "{:.1f}".format((stats.offers / stats.total * 100) if
+            stats.total else 0) }}%</div>
+        <div class="stat-label">Offer Rate</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Stage Distribution Chart -->
+    <div>
+        <h3 class="mb-3">Stage Distribution</h3>
+        <div class="chart-container" style="display: flex; justify-content: center;">
+            <canvas id="stageChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Application Timeline Chart -->
+    <div>
+        <h3 class="mb-3">Applications by Month</h3>
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <h3 class="mb-3">Top Companies Applied To</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        {% if stats.top_companies %}
+        {% for company in stats.top_companies %}
+        <div class="stat-card"
+            style="padding: 1rem 1.5rem; text-align: left; display: flex; align-items: center; justify-content: space-between; min-width: 200px;">
+            <span style="font-weight: 500;">{{ company.company }}</span>
+            <span class="stage-badge stage-Applied" style="background-color: var(--accent); color: #000;">{{
+                company.count }}</span>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted">No applications to track yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Embedded variables from Flask backend proxy route
+    const stageData = {{ stats.stage_distribution| tojson | safe }};
+    const monthlyData = {{ stats.monthly_applications| tojson | safe }};
+
+    // Chart JS Color Palette (Dark Theme matching)
+    Chart.defaults.color = '#b3b3b3';
+    Chart.defaults.borderColor = '#333333';
+    const colors = {
+        'Applied': '#ffffff',
+        'Online Test': '#f2c94c',
+        'Interview': '#bb86fc',
+        'Offer': '#03dac6',
+        'Rejected': '#cf6679'
+    };
+
+    // Run when DOM loads
+    document.addEventListener('DOMContentLoaded', function () {
+
+        if (stageData && stageData.length > 0) {
+            const ctxStage = document.getElementById('stageChart').getContext('2d');
+            const labelsStage = stageData.map(d => d.stage);
+            const dataStage = stageData.map(d => d.count);
+            const bgColorsStage = labelsStage.map(label => colors[label] || '#888');
+
+            new Chart(ctxStage, {
+                type: 'doughnut',
+                data: {
+                    labels: labelsStage,
+                    datasets: [{
+                        data: dataStage,
+                        backgroundColor: bgColorsStage,
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        if (monthlyData && monthlyData.length > 0) {
+            const ctxMonth = document.getElementById('monthlyChart').getContext('2d');
+            const labelsMonth = monthlyData.map(d => d.month);
+            const dataMonth = monthlyData.map(d => d.count);
+
+            new Chart(ctxMonth, {
+                type: 'bar',
+                data: {
+                    labels: labelsMonth,
+                    datasets: [{
+                        label: 'Applications',
+                        data: dataMonth,
+                        backgroundColor: '#bb86fc',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

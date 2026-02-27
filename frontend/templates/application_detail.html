@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Application Details | CampusTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+            <h2>
+                {{ application.opportunity.company.name if application.opportunity and application.opportunity.company
+                else 'Unknown Company' }}
+            </h2>
+            <span class="stage-badge stage-{{ application.stage.split(' ')[0] }}"
+                style="font-size: 1rem; padding: 0.2rem 0.8rem;">
+                {{ application.stage }}
+            </span>
+        </div>
+        <span class="text-muted" style="font-size: 1.1rem;">
+            {{ application.opportunity.role_title if application.opportunity else 'Unknown Role' }}
+            ({{ application.opportunity.type.capitalize() if application.opportunity else 'Unknown' }})
+        </span>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1.5fr; gap: 2rem;">
+    <!-- Timeline section -->
+    <div>
+        <h3 class="mb-3">Application History</h3>
+
+        <div class="timeline">
+            {% if application.status_history %}
+            {% for entry in application.status_history|reverse %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">
+                    <!-- Basic datetime substring formatting to look cleaner -->
+                    {{ entry.date[:16].replace('T', ' ') }}
+                </div>
+                <div class="timeline-content">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">
+                        Stage updated to <span style="color: var(--accent);">{{ entry.stage }}</span>
+                    </div>
+                    {% if entry.notes %}
+                    <div class="text-muted"
+                        style="font-size: 0.95rem; margin-top: 0.5rem; padding-left: 0.5rem; border-left: 2px solid var(--border);">
+                        "{{ entry.notes }}"
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Unknown</div>
+                <div class="timeline-content">No history recorded.</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Actions / Details Section -->
+    <div>
+        <!-- Update Stage Card -->
+        <div class="form-card" style="margin: 0 0 2rem 0; width: 100%;">
+            <h3 class="mb-3">Update Stage</h3>
+            <form method="POST" action="{{ url_for('application_detail', app_id=application.id) }}">
+                <div class="form-group">
+                    <label for="stage">New Stage</label>
+                    <select id="stage" name="stage" class="form-control" required>
+                        <option value="Applied" {% if application.stage=='Applied' %}selected{% endif %}>Applied
+                        </option>
+                        <option value="Online Test" {% if application.stage=='Online Test' %}selected{% endif %}>Online
+                            Test</option>
+                        <option value="Interview" {% if application.stage=='Interview' %}selected{% endif %}>Interview
+                        </option>
+                        <option value="Offer" {% if application.stage=='Offer' %}selected{% endif %}>Offer</option>
+                        <option value="Rejected" {% if application.stage=='Rejected' %}selected{% endif %}>Rejected
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group mb-4">
+                    <label for="notes">Notes on Update</label>
+                    <textarea id="notes" name="notes" class="form-control" rows="3"
+                        placeholder="e.g. Scheduled for next Tuesday..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Log Update</button>
+            </form>
+        </div>
+
+        <!-- Details Card -->
+        <div class="stat-card" style="text-align: left;">
+            <h3 class="mb-3" style="margin-top:0">Opportunity Details</h3>
+
+            <div style="margin-bottom: 1rem;">
+                <div class="text-muted" style="font-size: 0.85rem; text-transform: uppercase;">Compensation</div>
+                <div style="font-weight: 500;">{{ application.opportunity.stipend_ctc if
+                    application.opportunity.stipend_ctc else 'Not specified' }}</div>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <div class="text-muted" style="font-size: 0.85rem; text-transform: uppercase;">Deadline</div>
+                <div style="font-weight: 500; color: var(--danger);">{{ application.opportunity.deadline if
+                    application.opportunity.deadline else 'Not specified' }}</div>
+            </div>
+
+            {% if application.opportunity.eligibility %}
+            <div style="margin-bottom: 1rem;">
+                <div class="text-muted" style="font-size: 0.85rem; text-transform: uppercase;">Eligibility</div>
+                <div style="font-weight: 500;">{{ application.opportunity.eligibility }}</div>
+            </div>
+            {% endif %}
+
+            {% if application.opportunity.link %}
+            <div style="margin-top: 1.5rem;">
+                <a href="{{ application.opportunity.link }}" target="_blank" rel="noopener"
+                    class="btn btn-secondary btn-block">Original Job Posting ↗</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

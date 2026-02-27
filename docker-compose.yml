@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: campustrack-db
+    environment:
+      POSTGRES_USER: campustrack
+      POSTGRES_PASSWORD: campustrack
+      POSTGRES_DB: campustrack
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U campustrack -d campustrack" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+    networks:
+      - campus_net
+
+  backend:
+    build:
+      context: ./backend
+    container_name: campustrack-backend
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://campustrack:campustrack@db:5432/campustrack
+      - SECRET_KEY=campustrack-super-secret-key-123
+      - SEED_DEMO=true
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - campus_net
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: campustrack-frontend
+    environment:
+      - BACKEND_URL=http://backend:8000
+      - FLASK_SECRET_KEY=campustrack-flask-secret-key-456
+    ports:
+      - "5000:5000"
+    depends_on:
+      - backend
+    networks:
+      - campus_net
+    volumes:
+      - ./frontend:/app
+
+volumes:
+  postgres_data:
+
+
+networks:
+  campus_net:
+    driver: bridge

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Login | CampusTrack{% endblock %}
+
+{% block content %}
+<div class="form-card" style="margin-top: 5rem;">
+    <h2 class="text-center mb-4">Welcome Back</h2>
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" required autofocus
+                placeholder="name@university.edu">
+        </div>
+
+        <div class="form-group mb-4">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </form>
+
+    <div class="text-center mt-4" style="margin-top: 1.5rem;">
+        <span class="text-muted">Don't have an account?</span>
+        <a href="{{ url_for('register') }}">Sign up</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusTrack{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Load Chart.js globally for analytics, conditional use -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('dashboard' if session.get('access_token') else 'index') }}" class="navbar-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+            CampusTrack
+        </a>
+        <div class="nav-links">
+            {% if session.get('access_token') %}
+            <a href="{{ url_for('dashboard') }}"
+                class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+            <a href="{{ url_for('add_application') }}"
+                class="{{ 'active' if 'application' in request.endpoint else '' }}">Add Application</a>
+            <a href="{{ url_for('opportunities') }}"
+                class="{{ 'active' if request.endpoint == 'opportunities' else '' }}">Opportunities</a>
+            <a href="{{ url_for('companies') }}"
+                class="{{ 'active' if request.endpoint == 'companies' else '' }}">Companies</a>
+            <a href="{{ url_for('analytics') }}"
+                class="{{ 'active' if request.endpoint == 'analytics' else '' }}">Analytics</a>
+            <span style="color: var(--border);">|</span>
+            <span style="color: var(--text-secondary); margin-left: 0.5rem;">{{ session.user.name }}</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 0.4rem 1rem; color: #000;">Sign
+                Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash messages -->
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+
+</html>

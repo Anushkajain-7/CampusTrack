@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Track Application | CampusTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Track New Application</h2>
+        <span class="text-muted">Start tracking an opportunity you've applied for</span>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="form-card" style="max-width: 600px;">
+    {% if not opportunities %}
+    <div class="flash warning mb-4">
+        You need to <a href="{{ url_for('opportunities') }}">add an opportunity</a> first before you can track an
+        application.
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('add_application') }}">
+        <div class="form-group">
+            <label for="opportunity_id">Select Opportunity *</label>
+            <select id="opportunity_id" name="opportunity_id" class="form-control" required {% if not opportunities
+                %}disabled{% endif %}>
+                <option value="" disabled selected>-- Select an opportunity --</option>
+                {% for opp in opportunities %}
+                <option value="{{ opp.id }}">
+                    {{ opp.company.name if opp.company else 'Unknown' }} - {{ opp.role_title }} ({{
+                    opp.type.capitalize() }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="stage">Current Stage *</label>
+            <select id="stage" name="stage" class="form-control" required>
+                <option value="Applied" selected>Applied</option>
+                <option value="Online Test">Online Test</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="applied_on">Applied On Date</label>
+            <input type="date" id="applied_on" name="applied_on" class="form-control">
+            <small class="text-muted">Defaults to today if left blank</small>
+        </div>
+
+        <div class="form-group mb-4">
+            <label for="notes">Initial Notes (Optional)</label>
+            <textarea id="notes" name="notes" class="form-control" rows="3"
+                placeholder="e.g. Reached out to recruiter on LinkedIn..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" {% if not opportunities %}disabled{% endif %}>Track
+            Application</button>
+    </form>
+</div>
+{% endblock %}
